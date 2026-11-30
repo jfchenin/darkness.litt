@@ -74,18 +74,12 @@ const isHome = isHomePage(Astro.url.pathname) || isArticlesPage(Astro.url.pathna
             transition:name={`time-${slug}${lang ? `-${lang}` : ''}`}
             data-disable-theme-transition
           >
-            <PostDate
-              date={post.data.published}
-              minutes={post.remarkPluginFrontmatter.minutes}
-            />
+            <PostDate date={post.data.published} />
           </div>
 
           {/* desktop post time */}
           <div class="hidden text-3.65 font-time lg:(ml-2.5 inline)">
-            <PostDate
-              date={post.data.published}
-              minutes={post.remarkPluginFrontmatter.minutes}
-            />
+            <PostDate date={post.data.published} />
             <PostCollection collection={post.collection} />
           </div>
           {/* desktop post description */}
