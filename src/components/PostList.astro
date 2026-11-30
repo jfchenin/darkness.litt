@@ -4,6 +4,7 @@ import type { darknessPost, emileMosellyPost } from '@/types'
 import PostCollection from '@/components/PostCollection.astro'
 // import PinIcon from '@/assets/icons/pin-icon.svg'
 import PostDate from '@/components/PostDate.astro'
+import { base, moreLocales } from '@/config'
 import { getPostPath } from '@/i18n/path'
 import { getPostDescription } from '@/utils/description'
 import { isHomePage } from '@/utils/page'
@@ -14,9 +15,19 @@ export interface Props {
   // pinned?: boolean
 }
 
+/** True for the articles archive route (with or without a locale prefix). */
+function isArticlesPage(path: string) {
+  const pathWithoutBase = base && path.startsWith(base)
+    ? path.slice(base.length)
+    : path
+  const normalizedPath = pathWithoutBase.replace(/^\/|\/$/g, '')
+  return normalizedPath === 'articles'
+    || (moreLocales as readonly string[]).some(lang => normalizedPath === `${lang}/articles`)
+}
+
 // const { posts, lang, pinned = false } = Astro.props
 const { posts, lang } = Astro.props
-const isHome = isHomePage(Astro.url.pathname);
+const isHome = isHomePage(Astro.url.pathname) || isArticlesPage(Astro.url.pathname)
 ---
 
 <ul>
