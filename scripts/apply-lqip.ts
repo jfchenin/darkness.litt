@@ -14,8 +14,21 @@ import { parse } from 'node-html-parser'
 import sharp from 'sharp'
 
 const distDir = 'dist'
+/** Astro 6 + Cloudflare adapter writes HTML and `/_astro` under `dist/client`. */
+const clientDistDir = 'dist/client'
 const assetsDir = 'src/assets'
 const lqipMapPath = 'src/assets/lqip-map.json'
+
+/** Prefer `dist/client` when present; fall back to `dist` for older layouts. */
+async function resolveStaticDistDir(): Promise<string> {
+  try {
+    await fs.access(clientDistDir)
+    return clientDistDir
+  }
+  catch {
+    return distDir
+  }
+}
 
 interface LqipMap {
   [path: string]: string
@@ -106,8 +119,9 @@ async function loadExistingLqipMap(): Promise<LqipMap> {
 async function scanAndAnalyzeImages(): Promise<{ fileMappings: FileMapping[], imageStats: ImageStats, existingMap: LqipMap }> {
   await fs.mkdir(assetsDir, { recursive: true })
 
+  const staticDistDir = await resolveStaticDistDir()
   const webpFiles = await glob('_astro/**/*.webp', {
-    cwd: distDir,
+    cwd: staticDistDir,
     absolute: true,
   })
 
@@ -115,7 +129,7 @@ async function scanAndAnalyzeImages(): Promise<{ fileMappings: FileMapping[], im
 
   const fileMappings = webpFiles.map(filePath => ({
     filePath,
-    webUrl: `/${path.relative(distDir, filePath).replace(/\\/g, '/')}`,
+    webUrl: `/${path.relative(staticDistDir, filePath).replace(/\\/g, '/')}`,
   }))
 
   const { cached, new: newCount } = fileMappings.reduce((acc, { webUrl }) => {
@@ -205,12 +219,13 @@ export function applyLqipStyleToHtml(html: string, lqipMap: LqipMap): { html: st
 }
 
 async function applyLqipToHtml(lqipMap: LqipMap): Promise<number> {
-  const htmlFiles = await glob('**/*.html', { cwd: distDir })
+  const staticDistDir = await resolveStaticDistDir()
+  const htmlFiles = await glob('**/*.html', { cwd: staticDistDir })
   let totalApplied = 0
 
   for (const htmlFile of htmlFiles) {
     try {
-      const filePath = `${distDir}/${htmlFile}`
+      const filePath = path.join(staticDistDir, htmlFile)
       const { html, applied } = applyLqipStyleToHtml(await fs.readFile(filePath, 'utf-8'), lqipMap)
 
       if (applied > 0) {

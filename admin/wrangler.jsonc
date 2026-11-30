@@ -1,6 +1,6 @@
 // admin/wrangler.jsonc
 {
-  "main": "dist/_worker.js/index.js",
+  "main": "@astrojs/cloudflare/entrypoints/server",
   "name": "darkness-litt-admin",
   "compatibility_date": "2026-10-21",
   "route": {
@@ -10,7 +10,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "binding": "ASSETS",
-    "directory": "./dist"
+    "directory": "./dist/client"
   },
   // Astro Cloudflare sessions (default binding name SESSION).
   "kv_namespaces": [

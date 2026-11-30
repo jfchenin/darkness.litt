@@ -1,10 +1,9 @@
 ---
-import type { darknessPost, emileMosellyPost } from '@/types'
-import PostList from '@/components/PostList.astro'
-import { allLocales } from '@/config'
+// src/pages/[...lang]/index.astro
+import { allLocales, base } from '@/config'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import { getLocalizedPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
-import { getPinnedPosts, getPostsByYear } from '@/utils/posts'
 
 export async function getStaticPaths() {
   return allLocales.map(lang => ({
@@ -13,60 +12,62 @@ export async function getStaticPaths() {
 }
 
 const currentLang = getLangFromLocale(Astro.currentLocale)
-
-const pinnedDarknessPosts = await getPinnedPosts('darkness', currentLang)
-const pinnedEmileMosellyPosts = await getPinnedPosts('emileMoselly', currentLang)
-const pinnedPosts: (darknessPost | emileMosellyPost)[] = [...pinnedDarknessPosts, ...pinnedEmileMosellyPosts]
-
-const darknessPostsByYear = await getPostsByYear('darkness', currentLang)
-const emileMosellyPostsByYear = await getPostsByYear('emileMoselly', currentLang)
-
-// Combine posts by year from both collections
-const postsByYear = new Map<number, (darknessPost | emileMosellyPost)[]>()
-
-// Add darkness posts
-for (const [year, posts] of darknessPostsByYear.entries()) {
-  if (!postsByYear.has(year)) {
-    postsByYear.set(year, [])
-  }
-  postsByYear.get(year)!.push(...posts)
-}
-
-// Add Emile Moselly posts
-for (const [year, posts] of emileMosellyPostsByYear.entries()) {
-  if (!postsByYear.has(year)) {
-    postsByYear.set(year, [])
-  }
-  postsByYear.get(year)!.push(...posts)
-}
-
-// Sort posts within each year by date (most recent first)
-for (const [, posts] of postsByYear.entries()) {
-  posts.sort((a: darknessPost | emileMosellyPost, b: darknessPost | emileMosellyPost) => b.data.published.getTime() - a.data.published.getTime())
-}
-
-// Sort years in descending order
-const sortedYears = Array.from(postsByYear.keys()).sort((a: number, b: number) => b - a);
+const mosellyPath = getLocalizedPath('/emile-moselly/', currentLang)
+const darknessPath = getLocalizedPath('/darkness/', currentLang)
 ---
 
 <Layout>
-  <!-- Pinned Posts -->
-  {
-    pinnedPosts.length > 0 && (
-      <section class="mb-7.5">
-        <div class="uno-decorative-line" />
-        <PostList posts={pinnedPosts} lang={currentLang} />
-      </section>
-    )
-  }
+  <div id="home-intro">
+    <section class="mb-7.5">
+      <img
+        src={`${base}/images/dire_au_revoir.png`}
+        alt="Collage bleu : silhouette d’un homme debout dans un paysage fragmenté."
+        width="800"
+        height="608"
+        decoding="async"
+        fetchpriority="high"
+        class="w-full h-auto"
+      />
+    </section>
 
-  <!-- Posts by Year -->
-  {
-    sortedYears.map(year => (
-      <section class="mb-7.5">
-        <div class="uno-decorative-line" />
-        <PostList posts={postsByYear.get(year)!} lang={currentLang} />
-      </section>
-    ))
-  }
+    <section class="grid gap-8 lg:grid-cols-2">
+      <article>
+        <a class="block group" href={mosellyPath}>
+          <div class="uno-decorative-line" />
+          <h2 class="mb-3 font-title c-primary transition-colors group-hover:c-secondary">Émile Moselly</h2>
+          <div class="heti mb-4">
+            <p>
+              Présentation de l’œuvre d’Émile Moselly, prix Goncourt 1907, et de l’édition de ses œuvres complètes, parues chez ThebookEdition, travail conduit avec mon frère, Gilles.
+            </p>
+          </div>
+          <span class="font-navbar c-primary transition-colors group-hover:c-secondary">
+            Découvrir Émile Moselly
+          </span>
+        </a>
+      </article>
+
+      <article>
+        <a class="block group" href={darknessPath}>
+          <div class="uno-decorative-line" />
+          <h2 class="mb-3 font-title c-primary transition-colors group-hover:c-secondary">Darkness</h2>
+          <div class="heti mb-4">
+            <p>Extraits de mes écrits ou écriture en cours sous forme de bloc-notes.</p>
+            <p>Écris sur mes collages numériques, ou tentative d’extirper des images les mots qui viendraient à manquer.</p>
+            <p>
+              L’écriture fragmentaire et mon parti pris. Comme pour les collages, écrire est un travail d’assemblage et d’organisation des à-côtés, des détours et des retours, du passé et du présent.
+            </p>
+            <p>
+              Darkness vient d’un solo pour piano de Thelonious Monk, « (When It’s) Darkness on the Delta », que mon frère Nicolas m’avait fait découvrir et que j’écoutais avec lui.
+            </p>
+            <p>
+              C’est quand l’ombre arrive que je commence à écrire, c’est quand l’ombre recouvre les paysages rêvés et dispersés par les voyages que l’écriture prend leur place.
+            </p>
+          </div>
+          <span class="font-navbar c-primary transition-colors group-hover:c-secondary">
+            Découvrir Darkness
+          </span>
+        </a>
+      </article>
+    </section>
+  </div>
 </Layout>

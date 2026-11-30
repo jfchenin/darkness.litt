@@ -24,7 +24,7 @@ const { post, supportedLangs, showAuthor } = Astro.props
 const currentLang = getLangFromLocale(Astro.currentLocale)
 const slug = post.data.abbrlink || post.id
 const description = getPostDescription(post, 'meta')
-const { Content, headings, remarkPluginFrontmatter } = await render(post)
+const { Content, headings } = await render(post)
 ---
 
 <Layout
@@ -63,7 +63,6 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post)
       <PostDate
         date={post.data.published}
         updatedDate={post.data.updated}
-        minutes={remarkPluginFrontmatter.minutes}
       />
     </div>
     <!-- TOC -->

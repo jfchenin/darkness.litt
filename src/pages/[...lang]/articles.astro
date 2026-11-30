@@ -1,0 +1,73 @@
+---
+// src/pages/[...lang]/articles.astro
+import type { darknessPost, emileMosellyPost } from '@/types'
+import PostList from '@/components/PostList.astro'
+import { allLocales } from '@/config'
+import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import Layout from '@/layouts/Layout.astro'
+import { getPinnedPosts, getPostsByYear } from '@/utils/posts'
+
+export async function getStaticPaths() {
+  return allLocales.map(lang => ({
+    params: { lang: getLangRouteParam(lang) },
+  }))
+}
+
+const currentLang = getLangFromLocale(Astro.currentLocale)
+
+const pinnedDarknessPosts = await getPinnedPosts('darkness', currentLang)
+const pinnedEmileMosellyPosts = await getPinnedPosts('emileMoselly', currentLang)
+const pinnedPosts: (darknessPost | emileMosellyPost)[] = [...pinnedDarknessPosts, ...pinnedEmileMosellyPosts]
+
+const darknessPostsByYear = await getPostsByYear('darkness', currentLang)
+const emileMosellyPostsByYear = await getPostsByYear('emileMoselly', currentLang)
+
+// Combine posts by year from both collections
+const postsByYear = new Map<number, (darknessPost | emileMosellyPost)[]>()
+
+// Add darkness posts
+for (const [year, posts] of darknessPostsByYear.entries()) {
+  if (!postsByYear.has(year)) {
+    postsByYear.set(year, [])
+  }
+  postsByYear.get(year)!.push(...posts)
+}
+
+// Add Emile Moselly posts
+for (const [year, posts] of emileMosellyPostsByYear.entries()) {
+  if (!postsByYear.has(year)) {
+    postsByYear.set(year, [])
+  }
+  postsByYear.get(year)!.push(...posts)
+}
+
+// Sort posts within each year by date (most recent first)
+for (const [, posts] of postsByYear.entries()) {
+  posts.sort((a: darknessPost | emileMosellyPost, b: darknessPost | emileMosellyPost) => b.data.published.getTime() - a.data.published.getTime())
+}
+
+// Sort years in descending order
+const sortedYears = Array.from(postsByYear.keys()).sort((a: number, b: number) => b - a);
+---
+
+<Layout>
+  <!-- Pinned Posts -->
+  {
+    pinnedPosts.length > 0 && (
+      <section class="mb-7.5">
+        <div class="uno-decorative-line" />
+        <PostList posts={pinnedPosts} lang={currentLang} />
+      </section>
+    )
+  }
+
+  <!-- Posts by Year -->
+  {
+    sortedYears.map(year => (
+      <section class="mb-7.5">
+        <div class="uno-decorative-line" />
+        <PostList posts={postsByYear.get(year)!} lang={currentLang} />
+      </section>
+    ))
+  }
+</Layout>

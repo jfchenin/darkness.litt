@@ -13,7 +13,11 @@ const keystaticStorage = process.env.KEYSTATIC_STORAGE ?? KEYSTATIC_STORAGE ?? '
 export default defineConfig({
   integrations: [react(), keystatic()],
 
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  adapter: cloudflare({
+    imageService: 'passthrough',
+    // Keystatic + React CJS need Node during prerender under Astro 6 / adapter v13.
+    prerenderEnvironment: 'node',
+  }),
 
   vite: {
     server: {
@@ -25,8 +29,20 @@ export default defineConfig({
       'import.meta.env.KEYSTATIC_STORAGE': JSON.stringify(keystaticStorage),
     },
     optimizeDeps: {
-      // Prevent the Worker bundle from shipping raw CJS React
-      include: ['react', 'react-dom', 'react/jsx-runtime'],
+      // Prevent the Worker bundle from shipping raw CJS React (Astro 6 + workerd).
+      include: [
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
+        'react-dom/server',
+        'react-dom/server.edge',
+      ],
+      exclude: ['@keystatic/astro', '@keystatic/core'],
+    },
+    ssr: {
+      // Keep Keystatic out of the Cloudflare dep optimizer; its virtual config module
+      // is resolved by the keystatic Vite plugin, not esbuild.
+      external: ['virtual:keystatic-config'],
     },
   },
 
