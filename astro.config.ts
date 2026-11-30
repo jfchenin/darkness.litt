@@ -156,7 +156,9 @@ export default defineConfig({
   },
 
   adapter: cloudflare({
-    imageService: 'compile',
+    // Dev: avoid /_image loading cloudflare:workers under Node prerender + catch-all routes
+    // (https://github.com/withastro/astro/issues/17348). Production still uses compile.
+    imageService: process.argv.includes('dev') ? 'passthrough' : 'compile',
     prerenderEnvironment: 'node',
   }),
 })

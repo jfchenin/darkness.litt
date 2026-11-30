@@ -1,47 +1,40 @@
 ---
-import GoBackIcon from '@/assets/icons/go-back.svg';
+// src/components/Widgets/BackButton.astro
+import type { PostCollection } from '@/utils/posts'
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import { getLangFromPath } from '@/i18n/lang'
+import { getLocalizedPath } from '@/i18n/path'
+
+interface Props {
+  collection: PostCollection
+}
+
+const { collection } = Astro.props
+
+const collectionUrls = {
+  darkness: '/darkness',
+  emileMoselly: '/emile-moselly',
+} as const
+
+const currentLang = getLangFromPath(Astro.url.pathname)
+const collectionUrl = getLocalizedPath(collectionUrls[collection], currentLang)
 ---
 
-<button
+<a
   id="back-button"
   class="hidden"
   lg="absolute left--10 top-3.8 block aspect-square w-4.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-90!"
-  type="button"
+  href={collectionUrl}
   aria-label="Retour"
 >
   <GoBackIcon
     aria-hidden="true"
     fill="currentColor"
   />
-</button>
+</a>
 
 <!-- Go Back Script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 <script>
-function handleBackButtonClick(e: MouseEvent) {
-  if (!(e.target instanceof Element)) {
-    return
-  }
-
-  if (!e.target.closest('#back-button')) {
-    return
-  }
-
-  e.preventDefault()
-  e.stopPropagation()
-
-  // Navigate back if history exists
-  // if (window.history.length > 1) {
-  //   window.history.back()
-  //   return
-  // }
-
-  // Fallback to homepage
-  const siteTitleLink = document.getElementById('site-title-link')
-  if (siteTitleLink) {
-    siteTitleLink.click()
-  }
-}
-
 // Fix button position after animation
 function fixButtonPosition() {
   const button = document.getElementById('back-button')
@@ -58,9 +51,6 @@ function fixButtonPosition() {
 // Initialize button behavior
 function initBackButton() {
   const button = document.getElementById('back-button')
-
-  // Add click listener
-  document.addEventListener('click', handleBackButtonClick)
 
   if (!button)
     return
